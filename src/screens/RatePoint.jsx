@@ -19,7 +19,7 @@ import { haptic } from '../haptic.js'
 const LEVEL_NAME = FACTORS.difficulty.names
 const SAVING_MS = 2500
 
-export function PointSheet({ point, segment, onChange, onMinimize, onDiscard, onSave }) {
+export function PointSheet({ hidden, point, segment, onChange, onMinimize, onDiscard, onSave }) {
   const [view, setView] = useState('hub')       // hub | itf:<key> | exposure | jump
   const [overlay, setOverlay] = useState(null)  // null | type | discard | save | saving
   const [itfOpen, setItfOpen] = useState(true)
@@ -62,8 +62,8 @@ export function PointSheet({ point, segment, onChange, onMinimize, onDiscard, on
 
   return (
     <>
-      <div className="rate-scrim" aria-hidden="true" />
-      <div className="rate-sheet" role="dialog" aria-label="New point" style={dy ? { transform: `translateY(${dy}px)`, transition: 'none' } : undefined}>
+      <div className={`rate-scrim${hidden ? ' is-hidden' : ''}`} aria-hidden="true" />
+      <div className={`rate-sheet${hidden ? ' is-hidden' : ''}`} role="dialog" aria-label="New point" style={dy ? { transform: `translateY(${dy}px)`, transition: 'none' } : undefined}>
         <div className="rate-sheet__grab" {...handle}><span className="rate-handle" /></div>
         <div ref={scrollRef} className="rate-sheet__scroll">{body}</div>
         {view === 'hub' && (
@@ -242,6 +242,7 @@ function Field({ title, desc, children }) {
 
 function TrailGrade({ at, value, onBack, onSave }) {
   const [deg, setDeg] = useState(value?.deg ?? null)
+  const [sliding, setSliding] = useState(false)
   const [speed, setSpeed] = useState(value?.speed ?? false)
   const [slippery, setSlippery] = useState(value?.slippery ?? false)
   const level = deg == null ? null : gradeLevel(deg)
@@ -249,8 +250,30 @@ function TrailGrade({ at, value, onBack, onSave }) {
   return (
     <div className="rate-page">
       <DetailHead title="Trail grade" at={at} progress="1 of 7" onBack={onBack} />
-      <Field title={<span className="rate-between"><span>Slope</span><span className={deg == null ? 'rate-soft-light' : ''}>{deg == null ? 'Set the slope' : `${deg}°`}</span></span>}>
-        <input className={`rate-range${deg == null ? ' is-empty' : ''}`} type="range" min="0" max="90" value={deg ?? 0} onChange={(e) => setDeg(Number(e.target.value))} onPointerDown={() => deg == null && setDeg(0)} aria-label="Slope in degrees" style={{ '--p': `${((deg ?? 0) / 90) * 100}%` }} />
+      <Field title={
+        <span className="rate-between">
+          <span>Slope</span>
+          {deg == null
+            ? <span className="rate-soft-light">Set the slope</span>
+            : <span className="rate-slope-value"><LevelValue level={level} /><span>{deg}°</span></span>}
+        </span>
+      }>
+        <div className="rate-slider">
+          {sliding && deg != null && (
+            <span className="rate-bubble t-sm-em" style={{ left: `calc(8px + (100% - 16px) * ${deg / 90})` }} aria-hidden="true">
+              {deg}°<LevelShape level={level} size={12} />{LEVEL_NAME[level]}
+            </span>
+          )}
+          <input
+            className={`rate-range${deg == null ? ' is-empty' : ''}`}
+            type="range" min="0" max="90" value={deg ?? 0}
+            onChange={(e) => setDeg(Number(e.target.value))}
+            onPointerDown={() => { if (deg == null) setDeg(0); setSliding(true) }}
+            onPointerUp={() => setSliding(false)} onPointerCancel={() => setSliding(false)} onBlur={() => setSliding(false)}
+            aria-label="Slope in degrees" aria-valuetext={deg == null ? 'Not set' : `${deg} degrees, ${LEVEL_NAME[level]}`}
+            style={{ '--p': `${((deg ?? 0) / 90) * 100}%` }}
+          />
+        </div>
         <span className="rate-between t-sm rate-sub"><span>0°</span><span>90°</span></span>
       </Field>
       <Field title="Conditions">

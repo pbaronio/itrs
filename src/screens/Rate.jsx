@@ -226,8 +226,10 @@ function Recording({ ride, start, onExit }) {
       )}
       </div>
 
-      {point && !point.minimized && (
+      {/* Lo sheet resta montato anche quando è minimizzato: si riapre dove si era rimasti */}
+      {point && (
         <PointSheet
+          hidden={point.minimized}
           point={point}
           segment={segment.n}
           onChange={(data) => setPoint((p) => ({ ...p, data }))}
