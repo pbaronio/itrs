@@ -11,6 +11,12 @@
 .rate-map.is-dark .rate-map__veil { opacity: 1; }
 .rate-map-error { position: absolute; top: calc(var(--safe-top) + 140px); left: var(--s-m); right: var(--s-m); padding: var(--s-s) var(--s-m); border-radius: var(--r-sm); background: var(--bg-white-0); color: var(--text-sub-700); }
 
+/* Attribuzione MapTiler: in alto a destra, chiusa (non la regola dell'Explore, che la alza sopra l'overlay) */
+.rate-map .maplibregl-ctrl-bottom-right { bottom: 0; }
+.rate-map .maplibregl-ctrl-top-right { top: calc(var(--safe-top) + var(--s-xs)); }
+.rate .rate-map .maplibregl-ctrl-top-right { top: calc(var(--safe-top) + 96px); }
+.rate-map .maplibregl-ctrl-attrib.maplibregl-compact { margin: 0 var(--s-m) 0 0; background: var(--bg-white-0); }
+
 .rate-ap { width: 26px; height: 26px; filter: drop-shadow(var(--shadow-route)); }
 
 /* --- 01 Start rating --- */

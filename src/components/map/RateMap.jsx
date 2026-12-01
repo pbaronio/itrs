@@ -93,7 +93,7 @@ const RateMap = forwardRef(function RateMap({ start, topPad = 0, dark = true, on
       fadeDuration: 0,
     })
     map.touchZoomRotate.disableRotation()
-    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right')
+    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-right')
     mapRef.current = map
     userRef.current = new maplibregl.Marker({ element: rideUserElement() }).setLngLat(start).addTo(map)
 
@@ -102,6 +102,10 @@ const RateMap = forwardRef(function RateMap({ start, topPad = 0, dark = true, on
       map.addLayer({ id: 'rate-trace-casing', type: 'line', source: 'rate-trace', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#FFFFFF', 'line-width': 10 } })
       map.addLayer({ id: 'rate-trace-line', type: 'line', source: 'rate-trace', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#8E8E93', 'line-width': 6 } })
       draw(true)
+    })
+    // Attribuzione chiusa all'avvio: si vede solo la «i», come nella navigazione
+    map.once('load', () => {
+      containerRef.current?.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show')
     })
     map.on('dragstart', (e) => {
       if (!e.originalEvent) return
