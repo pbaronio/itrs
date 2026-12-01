@@ -241,16 +241,16 @@ function Field({ title, desc, children }) {
 }
 
 function TrailGrade({ at, value, onBack, onSave }) {
-  const [deg, setDeg] = useState(value?.deg ?? 18)
+  const [deg, setDeg] = useState(value?.deg ?? null)
   const [speed, setSpeed] = useState(value?.speed ?? false)
   const [slippery, setSlippery] = useState(value?.slippery ?? false)
-  const level = gradeLevel(deg)
+  const level = deg == null ? null : gradeLevel(deg)
   const v = { level, value: `${deg}°`, deg, speed, slippery }
   return (
     <div className="rate-page">
       <DetailHead title="Trail grade" at={at} progress="1 of 7" onBack={onBack} />
-      <Field title={<span className="rate-between"><span>Slope</span><span>{deg}°</span></span>}>
-        <input className="rate-range" type="range" min="0" max="90" value={deg} onChange={(e) => setDeg(Number(e.target.value))} aria-label="Slope in degrees" style={{ '--p': `${(deg / 90) * 100}%` }} />
+      <Field title={<span className="rate-between"><span>Slope</span><span className={deg == null ? 'rate-soft-light' : ''}>{deg == null ? 'Set the slope' : `${deg}°`}</span></span>}>
+        <input className={`rate-range${deg == null ? ' is-empty' : ''}`} type="range" min="0" max="90" value={deg ?? 0} onChange={(e) => setDeg(Number(e.target.value))} onPointerDown={() => deg == null && setDeg(0)} aria-label="Slope in degrees" style={{ '--p': `${((deg ?? 0) / 90) * 100}%` }} />
         <span className="rate-between t-sm rate-sub"><span>0°</span><span>90°</span></span>
       </Field>
       <Field title="Conditions">
@@ -260,10 +260,10 @@ function TrailGrade({ at, value, onBack, onSave }) {
         </div>
       </Field>
       <Field title="Remark"><textarea className="rate-input" rows={3} placeholder="Add a note (optional)" /></Field>
-      <div className="rate-system t-md"><span>System rating</span><LevelValue level={level} /></div>
+      <div className="rate-system t-md"><span>System rating</span>{level ? <LevelValue level={level} /> : <span className="rate-soft-light">After the slope</span>}</div>
       <div className="rate-detail__bar">
-        <Button variant="secondary" onClick={() => onSave(v, true)}>Next: Trail width</Button>
-        <Button variant="action" onClick={() => onSave(v, false)}>Save</Button>
+        <Button variant="secondary" disabled={deg == null} onClick={() => onSave(v, true)}>Next: Trail width</Button>
+        <Button variant="action" disabled={deg == null} onClick={() => onSave(v, false)}>Save</Button>
       </div>
     </div>
   )
@@ -272,15 +272,17 @@ function TrailGrade({ at, value, onBack, onSave }) {
 // Compilazione rapida (prototipo): un valore di esempio, si salva con un tocco
 function QuickItf({ at, item, index, next, value, onBack, onSave }) {
   const q = QUICK[item.key]
-  const [pick, setPick] = useState(value?.level ?? q.level)
+  const [pick, setPick] = useState(value?.level ?? null)
+  const [photoAdded, setPhotoAdded] = useState(Boolean(value))
   const photo = item.key === 'photos'
   const v = photo ? { level: null, value: '1 photo' } : { level: pick, value: q.value }
+  const filled = photo ? photoAdded : Boolean(pick)
   return (
     <div className="rate-page">
       <DetailHead title={item.name} at={at} progress={`${index + 1} of 7`} onBack={onBack} />
-      <p className="rate-note t-sm">Prototype: fields still to be designed. Pick a sample value to try the flow.</p>
+      <p className="rate-note t-sm">Prototype: fields still to be designed. Pick a level to try the flow.</p>
       {photo ? (
-        <Field title="Photo"><button type="button" className="rate-add t-sm-em"><Icon name="camera" size={20} />Add photo</button></Field>
+        <Field title="Photo"><button type="button" className={`rate-add t-sm-em${photoAdded ? ' is-done' : ''}`} onClick={() => setPhotoAdded(true)}><Icon name={photoAdded ? 'check' : 'camera'} size={20} />{photoAdded ? '1 photo added' : 'Add photo'}</button></Field>
       ) : (
         <Field title="Level">
           <div className="rate-options">
@@ -293,8 +295,8 @@ function QuickItf({ at, item, index, next, value, onBack, onSave }) {
         </Field>
       )}
       <div className="rate-detail__bar">
-        {next && <Button variant="secondary" onClick={() => onSave(v, true)}>Next: {next.short}</Button>}
-        <Button variant="action" onClick={() => onSave(v, false)}>Save</Button>
+        {next && <Button variant="secondary" disabled={!filled} onClick={() => onSave(v, true)}>Next: {next.short}</Button>}
+        <Button variant="action" disabled={!filled} onClick={() => onSave(v, false)}>Save</Button>
       </div>
     </div>
   )
@@ -343,13 +345,13 @@ function FeatureType({ onClose, onPick }) {
 }
 
 function Jump({ at, n, onBack, onSave }) {
-  const [pred, setPred] = useState('green')
-  const [types, setTypes] = useState(['Table'])
-  const [how, setHow] = useState('mandatory')
+  const [pred, setPred] = useState(null)
+  const [types, setTypes] = useState([])
+  const [how, setHow] = useState(null)
   const [rollable, setRollable] = useState(false)
   const [photo, setPhoto] = useState(false)
   const toggleType = (x) => setTypes((a) => (a.includes(x) ? a.filter((y) => y !== x) : [...a, x]))
-  const ok = types.length > 0 && photo
+  const ok = Boolean(pred) && types.length > 0 && Boolean(how) && photo
   const save = () => onSave({ name: `Jump ${n}`, level: pred, summary: `${types.join(', ')}, 1 photo` })
   return (
     <div className="rate-page">
@@ -371,8 +373,8 @@ function Jump({ at, n, onBack, onSave }) {
         <div className="rate-grid">
           <label className="t-sm rate-sub">Take-off angle (°)<input className="rate-input" inputMode="numeric" placeholder="0 to 90" /></label>
           <label className="t-sm rate-sub">Lip height (m)<input className="rate-input" inputMode="decimal" placeholder="0.00 to 2.00" /></label>
-          <label className="t-sm rate-sub">Distance to safe landing (m)<input className="rate-input" inputMode="decimal" defaultValue="2" /></label>
-          <label className="t-sm rate-sub">Landing edge width (m)<input className="rate-input" inputMode="decimal" defaultValue="2" /></label>
+          <label className="t-sm rate-sub">Distance to safe landing (m)<input className="rate-input" inputMode="decimal" placeholder="0.0" /></label>
+          <label className="t-sm rate-sub">Landing edge width (m)<input className="rate-input" inputMode="decimal" placeholder="0.0" /></label>
         </div>
         <label className="rate-switch-row t-md is-last">Rollable<Switch checked={rollable} onChange={setRollable} label="Rollable" /></label>
       </Field>

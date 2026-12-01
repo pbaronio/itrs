@@ -210,6 +210,8 @@
 
 .rate-field { display: flex; flex-direction: column; gap: var(--s-xs); }
 .rate-between { display: flex; justify-content: space-between; align-items: center; }
+.rate-soft-light { color: var(--text-soft-500); }
+.rate-range.is-empty::-webkit-slider-thumb { opacity: .6; }
 .rate-note { padding: var(--s-s) var(--s-m); border-radius: var(--r-sm); background: var(--bg-weak-50); color: var(--text-sub-700); }
 
 .rate-range { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; }
