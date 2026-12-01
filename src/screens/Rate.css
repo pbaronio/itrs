@@ -14,7 +14,7 @@
 /* Attribuzione MapTiler: in alto a destra, chiusa (non la regola dell'Explore, che la alza sopra l'overlay) */
 .rate-map .maplibregl-ctrl-bottom-right { bottom: 0; }
 .rate-map .maplibregl-ctrl-top-right { top: calc(var(--safe-top) + var(--s-xs)); }
-.rate .rate-map .maplibregl-ctrl-top-right { top: calc(var(--safe-top) + 96px); }
+.rate .rate-map .maplibregl-ctrl-attrib { display: none; }   /* richiesta di Paolo: niente attribuzione durante la registrazione (resta in Start rating) */
 .rate-map .maplibregl-ctrl-attrib.maplibregl-compact { margin: 0 var(--s-m) 0 0; background: var(--bg-white-0); }
 
 .rate-ap { width: 26px; height: 26px; filter: drop-shadow(var(--shadow-route)); }
