@@ -14,13 +14,14 @@
 .rate-ap { width: 26px; height: 26px; filter: drop-shadow(var(--shadow-route)); }
 
 /* --- 01 Start rating --- */
-.rate-start { position: fixed; inset: 0; bottom: var(--tab-bar-h); background: var(--bg-white-0); }
+.rate-start { position: fixed; inset: 0; bottom: var(--tab-bar-h); width: 100%; max-width: 430px; margin: 0 auto; overflow: hidden; background: var(--bg-white-0); }
 .rate-start__cta { position: absolute; left: var(--s-m); right: var(--s-m); bottom: var(--s-m); }
 .rate-start__cta .btn { width: 100%; }
 
 /* --- Rating --- */
 .rate {
   position: fixed; inset: 0; z-index: 30;
+  width: 100%; max-width: 430px; margin: 0 auto;   /* da browser resta largo come un telefono, come la navigazione */
   background: var(--splash-bg); color: var(--text-white-0);
   overflow: hidden;
 }
