@@ -5,6 +5,7 @@ import BaseCheck from './screens/BaseCheck.jsx'
 import Components from './screens/Components.jsx'
 import Explore from './screens/Explore.jsx'
 import TabBar from './components/TabBar.jsx'
+import Rate from './screens/Rate.jsx'
 import Splash from './components/Splash.jsx'
 
 /*
@@ -37,18 +38,19 @@ export default function App() {
 }
 
 /*
- * Explore: mappa (passo 1.1). Record e Profile non sono progettati.
+ * Explore: mappa (passo 1.1). Record: valutazione B2B (flusso «Add point», 1/12). Profile non è progettato.
  * La galleria dei componenti (passo 0.3) resta raggiungibile da Profile, per le revisioni.
  */
 function Prototype() {
   const [tab, setTab] = useState('explore')
   const [page, setPage] = useState(null)   // null | 'components' | 'base'
+  const [recording, setRecording] = useState(false)   // valutazione B2B in corso: niente tab bar
 
   const open = (next) => { setPage(next); window.scrollTo(0, 0) }
 
   // La mappa resta montata anche nelle altre tab: non si ricaricano le tile
   let content = null
-  if (tab === 'record') content = <NotDesigned />
+  if (tab === 'record') content = <Rate onModeChange={setRecording} />
   else if (page === 'components') content = <Components onBaseCheck={() => open('base')} />
   else if (page === 'base') content = <BaseCheckPage onBack={() => open('components')} />
   else if (tab === 'profile') content = <NotDesigned onGallery={() => open('components')} />
@@ -57,7 +59,7 @@ function Prototype() {
     <>
       <div hidden={tab !== 'explore'}><Explore /></div>
       {content}
-      <TabBar active={tab} onChange={(t) => { setTab(t); setPage(null) }} />
+      {!(tab === 'record' && recording) && <TabBar active={tab} onChange={(t) => { setTab(t); setPage(null) }} />}
     </>
   )
 }
