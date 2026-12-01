@@ -113,8 +113,21 @@ export function PointSheet({ point, segment, onChange, onMinimize, onDiscard, on
 }
 
 export function MinimizedPoint({ status, onContinue }) {
+  // Si riapre con Continue, con un tocco sulla barra o trascinandola in su (oltre 40 px)
+  const drag = useRef(null)
+  const [dy, setDy] = useState(0)
+  const handle = {
+    onPointerDown: (e) => { if (e.target.closest('button')) return; drag.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId) },
+    onPointerMove: (e) => { if (drag.current != null) setDy(Math.min(0, e.clientY - drag.current)) },
+    onPointerUp: () => {
+      if (drag.current == null) return
+      drag.current = null
+      if (dy < -40 || Math.abs(dy) < 4) onContinue()
+      setDy(0)
+    },
+  }
   return (
-    <div className="rate-mini" role="region" aria-label="Open point">
+    <div className="rate-mini" role="region" aria-label="Open point" {...handle} style={dy ? { transform: `translateY(${dy}px)`, transition: 'none' } : undefined}>
       <span className="rate-handle" aria-hidden="true" />
       <div className="rate-mini__row">
         <div>

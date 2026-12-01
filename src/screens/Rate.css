@@ -163,6 +163,8 @@
   position: absolute; z-index: 6; left: 0; right: 0; bottom: 0;
   padding: var(--s-xs) var(--s-m) calc(var(--s-m) + var(--safe-bottom) + var(--s-m));
   border-radius: 28px 28px 0 0; box-shadow: var(--shadow-bar);
+  touch-action: none; cursor: grab;
+  transition: transform var(--dur-base) var(--ease-out);
   animation: rate-up var(--dur-base) var(--ease-out);
 }
 .rate-mini__row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-s); margin-top: var(--s-s); }
